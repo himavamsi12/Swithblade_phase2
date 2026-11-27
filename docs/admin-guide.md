@@ -307,7 +307,7 @@ Open the customer under **Customers → Customers** and click **Email this custo
 6. **Send to**:
    - **All subscribers**
    - **Customer groups**: anyone in one of the groups you pick
-   - **Picked customers**: choose people one by one
+   - **Picked customers**: choose people one by one. Every customer with an email is listed, but an offer skips anyone not subscribed, and the Send box names who was left out
    - **By their orders**: paid orders only. Fill in any of these, and customers must match all of them:
      - **At least this many orders**, e.g. `2` for repeat customers
      - **Spent at least (₹)**, e.g. `10000` for ₹10,000 or more across their orders

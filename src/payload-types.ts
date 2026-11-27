@@ -1387,7 +1387,7 @@ export interface MarketingEmail {
     type: 'all' | 'groups' | 'customers' | 'orders';
     groups?: (number | CustomerGroup)[] | null;
     /**
-     * Offers and news: only subscribed customers are listed. Service message: any customer with an email.
+     * Every customer with an email is listed. An offer only reaches those subscribed to marketing emails; a service message reaches everyone picked.
      */
     customers?: (number | Customer)[] | null;
     /**

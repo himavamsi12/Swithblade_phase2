@@ -21,6 +21,8 @@ type Audience = {
   /** Subscribed customers, or for a service message the picked ones. */
   reachable: number;
   service: boolean;
+  /** Picked for an offer but not subscribed, so left out. */
+  notSubscribed: string[];
   sample: string[];
   emailEnabled: boolean;
 };
@@ -185,6 +187,14 @@ export function MarketingSendPanel() {
             <p className="sb-send-panel__note">
               e.g. {audience.sample.join(", ")}
               {audience.count > audience.sample.length ? "…" : ""}
+            </p>
+          )}
+          {audience && audience.notSubscribed.length > 0 && (
+            <p className="sb-send-panel__error">
+              Left out, not subscribed to offers:{" "}
+              {audience.notSubscribed.join(", ")}. If this is about their order,
+              make it a Service message. If they agreed to offers, tick
+              “Subscribed to offers and news” on their customer page.
             </p>
           )}
           {audience && !audience.service && audience.reachable === 0 && (

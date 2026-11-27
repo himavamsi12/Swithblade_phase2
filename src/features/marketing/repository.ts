@@ -485,6 +485,27 @@ export async function handleSendPanel(
   switch (action) {
     case "audience": {
       const { recipients, matched, reachable } = await audienceOf(payload, doc);
+      // Picked for an offer but not subscribed: left out, and said so.
+      const pickedIds = (doc.audience?.customers ?? []).map((c) => idOf(c)!);
+      const notSubscribed =
+        !isService(doc) &&
+        doc.audience?.type === "customers" &&
+        pickedIds.length
+          ? (
+              await payload.find({
+                collection: "customers",
+                where: {
+                  and: [
+                    { id: { in: pickedIds } },
+                    { "marketing.subscribed": { not_equals: true } },
+                  ],
+                },
+                pagination: false,
+                depth: 0,
+                select: { email: true },
+              })
+            ).docs.map((c) => c.email ?? `customer #${c.id}`)
+          : [];
       if (new URL(req.url ?? "", "http://x").searchParams.get("list")) {
         return json({ matched });
       }
@@ -493,6 +514,7 @@ export async function handleSendPanel(
         reachable,
         service: isService(doc),
         sample: recipients.slice(0, 5).map((r) => r.email),
+        notSubscribed,
         emailEnabled: emailEnabled(),
       });
     }

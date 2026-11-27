@@ -268,10 +268,9 @@ export const MarketingEmails: CollectionConfig = {
           type: "relationship",
           relationTo: "customers",
           hasMany: true,
-          filterOptions: ({ data }): Where =>
-            isService(data as Data)
-              ? { email: { exists: true } }
-              : { "marketing.subscribed": { equals: true } },
+          // Every customer with an email; offers still skip anyone not
+          // subscribed, and the Send box names who is skipped.
+          filterOptions: (): Where => ({ email: { exists: true } }),
           validate: (value: unknown, { data }: { data: unknown }) =>
             isService(data as Data) &&
             Array.isArray(value) &&
@@ -281,7 +280,7 @@ export const MarketingEmails: CollectionConfig = {
           admin: {
             condition: (_, s) => s?.type === "customers",
             description:
-              "Offers and news: only subscribed customers are listed. Service message: any customer with an email.",
+              "Every customer with an email is listed. An offer only reaches those subscribed to marketing emails; a service message reaches everyone picked.",
           },
         },
         {
