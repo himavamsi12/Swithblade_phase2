@@ -1,60 +1,81 @@
 import { describe, expect, it } from "vitest";
 import {
-  averageProportions,
   cmToIn,
-  fitPreview,
+  feetAndInches,
+  inToCm,
+  mannequinForHeight,
   matchSize,
-  proportionLabel,
-  recommendSize,
+  sizeForChest,
 } from "./size-guide";
 
-const average = { proportions: averageProportions };
-const all = (n: number) => ({
-  proportions: { shoulders: n, chest: n, waist: n, hips: n },
-});
+/* The client's "Size & Mannequin display criteria" table. */
 
-describe("recommendSize", () => {
-  it("matches the model: 175cm / 68kg with average proportions is an M", () => {
-    expect(recommendSize({ height: 175, weight: 68, ...average }).size).toBe(
-      "M",
+const ft = (feet: number, inches: number) => feet * 12 + inches;
+
+describe("sizeForChest", () => {
+  it("follows the client's chest ranges", () => {
+    expect(sizeForChest(38).row.size).toBe("S");
+    expect(sizeForChest(40).row.size).toBe("M");
+    expect(sizeForChest(42).row.size).toBe("L");
+    expect(sizeForChest(44.5).row.size).toBe("XL");
+  });
+
+  it("gives a shared end to the larger size", () => {
+    expect(sizeForChest(37).row.size).toBe("S");
+    expect(sizeForChest(39).row.size).toBe("M");
+    expect(sizeForChest(41).row.size).toBe("L");
+    expect(sizeForChest(43).row.size).toBe("XL");
+    expect(sizeForChest(46)).toEqual(
+      expect.objectContaining({ fit: "within" }),
     );
   });
 
-  it("moves one size for clearly narrower or broader proportions", () => {
-    const body = { height: 175, weight: 68 };
-    expect(recommendSize({ ...body, ...all(-1) }).size).toBe("S");
-    expect(recommendSize({ ...body, ...all(1) }).size).toBe("L");
-    expect(recommendSize({ ...body, ...all(2) }).size).toBe("L");
-  });
-
-  it("ignores small differences", () => {
-    const proportions = { shoulders: 1, chest: 0, waist: 0, hips: 1 };
-    expect(recommendSize({ height: 175, weight: 68, proportions }).size).toBe(
-      "M",
-    );
-  });
-
-  it("stays within the chart at the extremes", () => {
-    expect(recommendSize({ height: 150, weight: 40, ...all(-2) }).size).toBe(
-      "XS",
-    );
-    expect(recommendSize({ height: 205, weight: 130, ...all(2) }).size).toBe(
-      "2XL",
-    );
-  });
-
-  it("weights weight over height", () => {
-    expect(recommendSize({ height: 160, weight: 90, ...average }).size).toBe(
-      "L",
-    );
+  it("uses the nearest size off the chart, and says so", () => {
+    expect(sizeForChest(35)).toMatchObject({
+      row: { size: "S" },
+      fit: "below",
+    });
+    expect(sizeForChest(48)).toMatchObject({
+      row: { size: "XL" },
+      fit: "above",
+    });
   });
 });
 
-describe("proportionLabel", () => {
-  it("maps the slider value to its label", () => {
-    expect(proportionLabel("shoulders", 0)).toBe("Average");
-    expect(proportionLabel("hips", 2)).toBe("Wide");
-    expect(proportionLabel("chest", -2)).toBe("Slim");
+describe("mannequinForHeight", () => {
+  const pick = (inches: number) => mannequinForHeight(inches).label;
+
+  it("follows the client's height ranges", () => {
+    expect(pick(ft(5, 6))).toBe("5′8″");
+    expect(pick(ft(5, 10))).toBe("5′10″");
+    expect(pick(ft(6, 0))).toBe("6′0″");
+    expect(pick(ft(6, 3))).toBe("6′2″");
+  });
+
+  it("gives a shared end to the taller mannequin", () => {
+    expect(pick(ft(5, 5))).toBe("5′8″");
+    expect(pick(ft(5, 9))).toBe("5′10″");
+    expect(pick(ft(5, 11))).toBe("6′0″");
+    expect(pick(ft(6, 1))).toBe("6′2″");
+    expect(pick(ft(6, 4))).toBe("6′2″");
+  });
+
+  it("uses the nearest mannequin off the chart", () => {
+    expect(pick(ft(5, 2))).toBe("5′8″");
+    expect(pick(ft(6, 7))).toBe("6′2″");
+  });
+
+  it("works from centimetres", () => {
+    expect(pick(175 / 2.54)).toBe("5′8″"); // 5′8.9″
+    expect(pick(178 / 2.54)).toBe("5′10″"); // 5′10.1″
+  });
+});
+
+describe("unit helpers", () => {
+  it("converts and formats", () => {
+    expect(inToCm(40)).toBe(102);
+    expect(feetAndInches(71.6)).toBe("6′0″");
+    expect(feetAndInches(69)).toBe("5′9″");
   });
 });
 
@@ -75,31 +96,5 @@ describe("matchSize", () => {
 
   it("is null when the product doesn't come in that size", () => {
     expect(matchSize(sizes, "XS")).toBeNull();
-  });
-});
-
-describe("fitPreview", () => {
-  const pick = (size: string, cm: number) => {
-    const p = fitPreview(size, cm);
-    return `${p.size} ${p.height.key}`;
-  };
-
-  it("picks the render nearest the shopper's height", () => {
-    expect(pick("M", 150)).toBe("M 5-8");
-    expect(pick("M", 173)).toBe("M 5-8"); // 5'8.1"
-    expect(pick("M", 178)).toBe("M 5-10"); // 5'10.1"
-    expect(pick("L", 183)).toBe("L 6-0");
-    expect(pick("XL", 200)).toBe("XL 6-2");
-  });
-
-  it("goes to the taller render on a tie", () => {
-    expect(pick("S", 69 * 2.54)).toBe("S 5-10");
-  });
-
-  it("uses the nearest rendered size", () => {
-    expect(pick("XS", 175)).toBe("S 5-8");
-    expect(pick("2XL", 190)).toBe("XL 6-2");
-    expect(pick("Large", 180)).toBe("L 5-10");
-    expect(pick("Free", 180)).toBe("M 5-10");
   });
 });

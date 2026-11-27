@@ -15,7 +15,7 @@ import xl510 from "@/assets/size-guide/tee/xl-5-10.webp";
 import xl58 from "@/assets/size-guide/tee/xl-5-8.webp";
 import xl60 from "@/assets/size-guide/tee/xl-6-0.webp";
 import xl62 from "@/assets/size-guide/tee/xl-6-2.webp";
-import type { PreviewHeight, PreviewSize } from "./size-guide";
+import type { Mannequin, PreviewSize } from "./size-guide";
 
 /**
  * Fit renders of the tee on a mannequin, by size and height.
@@ -23,7 +23,7 @@ import type { PreviewHeight, PreviewSize } from "./size-guide";
  */
 export const fitPreviewImages: Record<
   PreviewSize,
-  Record<PreviewHeight["key"], StaticImageData>
+  Record<Mannequin["key"], StaticImageData>
 > = {
   S: { "5-8": s58, "5-10": s510, "6-0": s60, "6-2": s62 },
   M: { "5-8": m58, "5-10": m510, "6-0": m60, "6-2": m62 },

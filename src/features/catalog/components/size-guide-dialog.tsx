@@ -5,20 +5,15 @@ import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import {
-  averageProportions,
-  type BodyPart,
+  CHEST_RANGE_IN,
   cmToIn,
-  fitPreview,
-  HEIGHT_RANGE,
+  HEIGHT_RANGE_IN,
+  inToCm,
+  mannequinForHeight,
   matchSize,
   modelMeasurements,
-  PROPORTION_MAX,
-  PROPORTION_MIN,
-  proportionLabel,
-  type Proportions,
-  recommendSize,
   sizeChart,
-  WEIGHT_RANGE,
+  sizeForChest,
 } from "../size-guide";
 import { fitPreviewImages } from "../fit-preview-images";
 import type { ProductSize } from "../types";
@@ -39,9 +34,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: "measure", label: "How to measure" },
 ];
 
-const bodyParts: BodyPart[] = ["shoulders", "chest", "waist", "hips"];
-
-const genders = ["Male", "Female", "Other"] as const;
+type Unit = "in" | "cm";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -62,13 +55,20 @@ const primaryButton =
 const outlineButton =
   "h-[43px] min-w-[104px] border border-stroke bg-white px-6 text-body-3 tracking-[0.12em] text-black uppercase transition-colors hover:border-black md:h-12 md:min-w-32 md:text-body-2";
 
-const inRange = (value: string, { min, max }: { min: number; max: number }) => {
+/** A typed number, or null if empty or not a number. */
+const num = (value: string) => {
   const n = Number(value);
-  return value.trim() !== "" && Number.isFinite(n) && n >= min && n <= max;
+  return value.trim() !== "" && Number.isFinite(n) ? n : null;
 };
 
+const within = (
+  n: number | null,
+  { min, max }: { min: number; max: number },
+): n is number => n !== null && n >= min && n <= max;
+
 /**
- * Size guide pop-up: a three-step size finder, the size chart and measuring
+ * Size guide pop-up: a two-step size finder (height and chest, then the
+ * result), the size chart and measuring
  * tips. Uses the native <dialog>, so focus trapping, Escape to close and an
  * inert page behind it come from the browser.
  */
@@ -81,28 +81,38 @@ export function SizeGuideDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [tab, setTab] = useState<Tab>("find");
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [height, setHeight] = useState("");
-  const [weight, setWeight] = useState("");
-  // Age and gender are collected as designed but not used by the size logic yet.
-  const [age, setAge] = useState("");
-  const [gender, setGender] = useState<(typeof genders)[number] | null>(null);
-  const [proportions, setProportions] =
-    useState<Proportions>(averageProportions);
-  const [unit, setUnit] = useState<"cm" | "in">("cm");
+  const [step, setStep] = useState<1 | 2>(1);
+  // The client's chart is in inches and feet; cm is offered too.
+  const [unit, setUnit] = useState<Unit>("in");
+  const [feet, setFeet] = useState("");
+  const [inches, setInches] = useState("");
+  const [heightCm, setHeightCm] = useState("");
+  const [chest, setChest] = useState("");
 
-  const bodyValid =
-    inRange(height, HEIGHT_RANGE) && inRange(weight, WEIGHT_RANGE);
-  // Updated live as the shopper answers, so the fit preview follows along.
-  const liveSize = bodyValid
-    ? recommendSize({
-        height: Number(height),
-        weight: Number(weight),
-        proportions,
-      })
-    : null;
-  const recommendation = step === 3 ? liveSize : null;
-  const preview = liveSize ? fitPreview(liveSize.size, Number(height)) : null;
+  // Everything below works in inches, as the chart does.
+  const ft = num(feet);
+  const cm = num(heightCm);
+  const chestTyped = num(chest);
+  const heightIn =
+    unit === "in"
+      ? ft === null
+        ? null
+        : ft * 12 + (num(inches) ?? 0)
+      : cm === null
+        ? null
+        : cm / 2.54;
+  const chestIn =
+    unit === "in" || chestTyped === null ? chestTyped : chestTyped / 2.54;
+  const heightValid = within(heightIn, HEIGHT_RANGE_IN);
+  const chestValid = within(chestIn, CHEST_RANGE_IN);
+  const bodyValid = heightValid && chestValid;
+
+  // Updated live as the shopper types, so the fit preview follows along.
+  const fit = chestValid ? sizeForChest(chestIn) : null;
+  const mannequin = heightValid ? mannequinForHeight(heightIn) : null;
+  const recommendation = step === 2 && bodyValid ? fit : null;
+  const preview =
+    fit && mannequin ? { size: fit.row.size, height: mannequin } : null;
   const previewImage = preview
     ? fitPreviewImages[preview.size][preview.height.key]
     : null;
@@ -111,15 +121,29 @@ export function SizeGuideDialog({
     : "";
   // The product's own spelling of the recommended size, if it comes in it.
   const recommended = recommendation
-    ? matchSize(sizes, recommendation.size)
+    ? matchSize(sizes, recommendation.row.size)
     : null;
   const recommendedAvailable = Boolean(recommended?.available);
 
   const open = () => dialogRef.current?.showModal();
   const close = () => dialogRef.current?.close();
-  const restart = () => {
-    setStep(1);
-    setProportions(averageProportions);
+  const restart = () => setStep(1);
+
+  /** Switches units, carrying over what was typed. */
+  const changeUnit = (next: Unit) => {
+    if (next === unit) return;
+    if (next === "cm") {
+      if (heightIn !== null) setHeightCm(String(inToCm(heightIn)));
+      if (chestIn !== null) setChest(String(inToCm(chestIn)));
+    } else {
+      if (heightIn !== null) {
+        const total = Math.round(heightIn);
+        setFeet(String(Math.floor(total / 12)));
+        setInches(String(total % 12));
+      }
+      if (chestIn !== null) setChest(String(Math.round(chestIn * 2) / 2));
+    }
+    setUnit(next);
   };
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -133,8 +157,26 @@ export function SizeGuideDialog({
     document.getElementById(`${id}-tab-${next.id}`)?.focus();
   };
 
-  const format = (cm: number) => (unit === "cm" ? cm : cmToIn(cm));
+  const format = (value: number) => (unit === "cm" ? value : cmToIn(value));
   const range = ([a, b]: [number, number]) => `${format(a)}–${format(b)}`;
+  const chestRange = ([a, b]: [number, number]) =>
+    unit === "in" ? `${a}–${b}` : `${inToCm(a)}–${inToCm(b)}`;
+
+  const unitToggle = (
+    <div role="group" aria-label="Units" className="flex shrink-0">
+      {(["in", "cm"] as const).map((u) => (
+        <button
+          key={u}
+          type="button"
+          aria-pressed={unit === u}
+          onClick={() => changeUnit(u)}
+          className={cn("h-8 w-12", choice(unit === u))}
+        >
+          {u}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -191,7 +233,7 @@ export function SizeGuideDialog({
                   Your fit · Size {preview.size} · {preview.height.label}
                 </p>
                 <p className="text-body-3 text-muted">
-                  Closest to your height and build.
+                  Based on your chest and height.
                 </p>
               </>
             ) : (
@@ -275,106 +317,83 @@ export function SizeGuideDialog({
               <div className="flex-1 overflow-y-auto px-5 pt-8 pb-6 md:px-10 md:pt-7">
                 <p className={eyebrow}>
                   Step <span className="font-semibold text-black">{step}</span>{" "}
-                  / 3
+                  / 2
                 </p>
 
                 {step === 1 && (
                   <>
-                    <h3 className="mt-6 text-h4 font-normal md:mt-8">
-                      Tell us your height &amp; weight.
-                    </h3>
-                    <div className="mt-6 grid gap-5 md:mt-6 md:grid-cols-2 md:gap-x-4 md:gap-y-5">
+                    <div className="mt-6 flex items-start justify-between gap-4 md:mt-8">
+                      <h3 className="text-h4 font-normal">
+                        Tell us your height &amp; chest.
+                      </h3>
+                      {unitToggle}
+                    </div>
+                    <div className="mt-6 grid gap-5">
+                      {unit === "in" ? (
+                        <fieldset className="flex flex-col gap-3">
+                          <legend className={cn(eyebrow, "mb-3")}>
+                            Height
+                          </legend>
+                          <div className="grid grid-cols-2 gap-2 md:gap-4">
+                            <UnitInput
+                              label="Feet"
+                              unit="ft"
+                              min={4}
+                              max={7}
+                              placeholder="e.g. 5"
+                              value={feet}
+                              onChange={setFeet}
+                            />
+                            <UnitInput
+                              label="Inches"
+                              unit="in"
+                              min={0}
+                              max={11}
+                              placeholder="e.g. 9"
+                              value={inches}
+                              onChange={setInches}
+                            />
+                          </div>
+                        </fieldset>
+                      ) : (
+                        <label className="flex flex-col gap-3">
+                          <span className={eyebrow}>Height (cm)</span>
+                          <input
+                            className={input}
+                            inputMode="numeric"
+                            type="number"
+                            min={inToCm(HEIGHT_RANGE_IN.min)}
+                            max={inToCm(HEIGHT_RANGE_IN.max)}
+                            placeholder="e.g. 175"
+                            value={heightCm}
+                            onChange={(e) => setHeightCm(e.target.value)}
+                            required
+                          />
+                        </label>
+                      )}
                       <label className="flex flex-col gap-3">
-                        <span className={eyebrow}>Height (cm)</span>
+                        <span className={eyebrow}>
+                          Chest ({unit === "in" ? "inches" : "cm"})
+                        </span>
                         <input
                           className={input}
-                          inputMode="numeric"
+                          inputMode="decimal"
                           type="number"
-                          min={HEIGHT_RANGE.min}
-                          max={HEIGHT_RANGE.max}
-                          placeholder="e.g. 163"
-                          value={height}
-                          onChange={(e) => setHeight(e.target.value)}
+                          step={unit === "in" ? 0.5 : 1}
+                          placeholder={unit === "in" ? "e.g. 40" : "e.g. 102"}
+                          value={chest}
+                          onChange={(e) => setChest(e.target.value)}
                           required
                         />
+                        <span className="text-body-3 text-muted">
+                          Around the fullest part of your chest, under the arms.
+                        </span>
                       </label>
-                      <label className="flex flex-col gap-3">
-                        <span className={eyebrow}>Weight (kg)</span>
-                        <input
-                          className={input}
-                          inputMode="numeric"
-                          type="number"
-                          min={WEIGHT_RANGE.min}
-                          max={WEIGHT_RANGE.max}
-                          placeholder="e.g. 65"
-                          value={weight}
-                          onChange={(e) => setWeight(e.target.value)}
-                          required
-                        />
-                      </label>
-                      <label className="flex flex-col gap-3 md:col-span-2">
-                        <span className={eyebrow}>Age</span>
-                        <input
-                          className={input}
-                          inputMode="numeric"
-                          type="number"
-                          min={1}
-                          max={120}
-                          placeholder="e.g. 26"
-                          value={age}
-                          onChange={(e) => setAge(e.target.value)}
-                        />
-                      </label>
-                      <fieldset className="flex flex-col gap-3 md:col-span-2">
-                        <legend className={cn(eyebrow, "mb-3")}>Gender</legend>
-                        <div className="grid grid-cols-3 gap-2 md:gap-3">
-                          {genders.map((g) => (
-                            <button
-                              key={g}
-                              type="button"
-                              aria-pressed={gender === g}
-                              onClick={() => setGender(g)}
-                              className={cn(
-                                "h-10 md:h-11",
-                                choice(gender === g),
-                              )}
-                            >
-                              {g}
-                            </button>
-                          ))}
-                        </div>
-                      </fieldset>
                     </div>
                   </>
                 )}
 
-                {step === 2 && (
-                  <>
-                    <p className={cn(eyebrow, "mt-6 md:mt-7")}>
-                      Your proportions
-                    </p>
-                    <h3 className="mt-2 text-h4 font-normal">
-                      How do you carry your frame?
-                    </h3>
-                    <p className="mt-2 text-body-2 text-muted md:text-body-1">
-                      Compare yourself to others of similar height and weight.
-                    </p>
-                    <div className="mt-7 flex flex-col gap-6 md:mt-7 md:gap-6">
-                      {bodyParts.map((part) => (
-                        <ProportionSlider
-                          key={part}
-                          part={part}
-                          value={proportions[part]}
-                          onChange={(value) =>
-                            setProportions((p) => ({ ...p, [part]: value }))
-                          }
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {step === 3 && recommendation && (
+                {step === 2 && recommendation && (
                   <div aria-live="polite">
                     <p className={cn(eyebrow, "mt-6 md:mt-7")}>Your result</p>
                     <h3 className="mt-2 text-h4 font-normal">
@@ -383,9 +402,9 @@ export function SizeGuideDialog({
                     <div className="mt-6 flex items-end gap-4">
                       <p
                         className="flex size-20 items-center justify-center border-2 border-black text-[32px] font-semibold md:size-24 md:text-[36px]"
-                        aria-label={`Size ${recommendation.size}`}
+                        aria-label={`Size ${recommendation.row.size}`}
                       >
-                        {recommendation.size}
+                        {recommendation.row.size}
                       </p>
                       {previewImage && (
                         <Image
@@ -397,11 +416,16 @@ export function SizeGuideDialog({
                       )}
                     </div>
                     <p className="mt-5 text-body-2 text-muted md:mt-6 md:text-body-1">
+                      {recommendation.fit === "below" &&
+                        `Your chest is under ${sizeChart[0]!.chestIn[0]}″, so ${recommendation.row.size} is our closest size and may fit loose. `}
+                      {recommendation.fit === "above" &&
+                        `Your chest is over ${sizeChart.at(-1)!.chestIn[1]}″, so ${recommendation.row.size} is our closest size and may fit snug. `}
                       {recommendedAvailable
-                        ? "There is a good chance that this size will fit you perfectly"
+                        ? recommendation.fit === "within" &&
+                          "There is a good chance that this size will fit you perfectly"
                         : recommended
-                          ? `Size ${recommendation.size} is sold out in this style right now.`
-                          : `This style doesn't come in size ${recommendation.size}.`}
+                          ? `Size ${recommendation.row.size} is sold out in this style right now.`
+                          : `This style doesn't come in size ${recommendation.row.size}.`}
                     </p>
                     <div className="mt-5 bg-card px-4 py-4 md:mt-6 md:px-5 md:py-4">
                       <p className="text-body-4 tracking-[0.12em] text-black uppercase md:text-body-3">
@@ -431,28 +455,10 @@ export function SizeGuideDialog({
                     onClick={() => setStep(2)}
                     className={cn(primaryButton, focusRing)}
                   >
-                    Continue
+                    Find my size
                   </button>
                 )}
-                {step === 2 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className={cn(outlineButton, focusRing)}
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStep(3)}
-                      className={cn(primaryButton, focusRing)}
-                    >
-                      Calculate
-                    </button>
-                  </>
-                )}
-                {step === 3 && recommendation && (
+                {step === 2 && recommendation && (
                   <>
                     <button
                       type="button"
@@ -470,7 +476,7 @@ export function SizeGuideDialog({
                       }}
                       className={cn(primaryButton, focusRing)}
                     >
-                      Shop {recommendation.size}
+                      Shop {recommendation.row.size}
                     </button>
                   </>
                 )}
@@ -488,19 +494,7 @@ export function SizeGuideDialog({
             >
               <div className="flex items-center justify-between gap-4">
                 <p className={eyebrow}>Body measurements</p>
-                <div role="group" aria-label="Units" className="flex">
-                  {(["cm", "in"] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      aria-pressed={unit === u}
-                      onClick={() => setUnit(u)}
-                      className={cn("h-8 w-12", choice(unit === u))}
-                    >
-                      {u}
-                    </button>
-                  ))}
-                </div>
+                {unitToggle}
               </div>
               <div className="mt-6 overflow-x-auto">
                 <table className="w-full min-w-[480px] border-collapse text-left text-body-2 md:text-body-1">
@@ -526,7 +520,7 @@ export function SizeGuideDialog({
                         >
                           {row.size}
                         </th>
-                        <td className="py-3 pr-4">{range(row.chest)}</td>
+                        <td className="py-3 pr-4">{chestRange(row.chestIn)}</td>
                         <td className="py-3 pr-4">{range(row.waist)}</td>
                         <td className="py-3 pr-4">{range(row.hip)}</td>
                         <td className="py-3 pr-4">{format(row.length)}</td>
@@ -599,111 +593,43 @@ export function SizeGuideDialog({
   );
 }
 
-type ProportionSliderProps = {
-  part: BodyPart;
-  value: number;
-  onChange: (value: number) => void;
-};
-
-const STOPS = PROPORTION_MAX - PROPORTION_MIN;
-
-/**
- * Five-step slider (narrower … broader) with − / + buttons. A native range
- * input underneath keeps keyboard and screen-reader support; the track, stops
- * and thumb are drawn on top.
- */
-function ProportionSlider({ part, value, onChange }: ProportionSliderProps) {
-  const id = useId();
-  const label = proportionLabel(part, value);
-  const percent = ((value - PROPORTION_MIN) / STOPS) * 100;
-  const step = (delta: number) =>
-    onChange(Math.min(PROPORTION_MAX, Math.max(PROPORTION_MIN, value + delta)));
-
+/** A number box with its unit ("ft", "in") shown inside on the right. */
+function UnitInput({
+  label,
+  unit,
+  min,
+  max,
+  placeholder,
+  value,
+  onChange,
+}: {
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <label
-          htmlFor={id}
-          className="text-body-4 tracking-[0.12em] text-black uppercase md:text-body-3"
-        >
-          {part}
-        </label>
-        <span
-          aria-hidden
-          className="text-body-4 tracking-[0.12em] text-muted uppercase md:text-body-3"
-        >
-          {label}
-        </span>
-      </div>
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          disabled={value === PROPORTION_MIN}
-          aria-label={`Narrower ${part}`}
-          className={cn(
-            "text-[20px] leading-none disabled:text-stroke",
-            focusRing,
-          )}
-        >
-          −
-        </button>
-        <div className="relative h-5 flex-1">
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-stroke"
-          />
-          <span
-            aria-hidden
-            className="absolute top-1/2 left-0 h-px -translate-y-1/2 bg-primary"
-            style={{ width: `${percent}%` }}
-          />
-          {Array.from({ length: STOPS + 1 }, (_, i) => (
-            <span
-              key={i}
-              aria-hidden
-              className={cn(
-                "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                i / STOPS <= percent / 100 ? "bg-primary" : "bg-dark-grey/40",
-              )}
-              style={{ left: `${(i / STOPS) * 100}%` }}
-            />
-          ))}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary transition-[left] duration-150"
-            style={{ left: `${percent}%` }}
-          />
-          <input
-            id={id}
-            type="range"
-            min={PROPORTION_MIN}
-            max={PROPORTION_MAX}
-            step={1}
-            value={value}
-            aria-valuetext={label}
-            onChange={(e) => onChange(Number(e.target.value))}
-            className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 hidden size-6 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-primary/40 peer-focus-visible:block"
-            style={{ left: `${percent}%` }}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          disabled={value === PROPORTION_MAX}
-          aria-label={`Broader ${part}`}
-          className={cn(
-            "text-[20px] leading-none disabled:text-stroke",
-            focusRing,
-          )}
-        >
-          +
-        </button>
-      </div>
-    </div>
+    <label className="relative">
+      <span className="sr-only">{label}</span>
+      <input
+        className={cn(input, "pr-12")}
+        inputMode="numeric"
+        type="number"
+        min={min}
+        max={max}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-body-2 text-muted"
+      >
+        {unit}
+      </span>
+    </label>
   );
 }
