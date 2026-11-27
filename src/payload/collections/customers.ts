@@ -1,7 +1,35 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { isAdmin } from "../access";
 import { group } from "../groups";
 import { metadataField } from "../fields/metadata";
+
+export type MarketingConsentSource = "account" | "unsubscribe-link" | "staff";
+
+/**
+ * Records when and how marketing consent last changed, as evidence of
+ * opt-in. Storefront code says how via `req.context.marketingSource`; a change
+ * in the admin is put down to staff.
+ */
+const stampMarketingConsent: CollectionBeforeChangeHook = ({
+  data,
+  originalDoc,
+  req,
+}) => {
+  const next = data.marketing?.subscribed;
+  if (typeof next !== "boolean") return data;
+  if (next === Boolean(originalDoc?.marketing?.subscribed)) return data;
+  const source =
+    (req.context.marketingSource as MarketingConsentSource | undefined) ??
+    "staff";
+  return {
+    ...data,
+    marketing: {
+      ...data.marketing,
+      consentAt: new Date().toISOString(),
+      consentSource: source,
+    },
+  };
+};
 
 /**
  * Shoppers. They sign in with Supabase Auth on the storefront; this collection
@@ -30,6 +58,7 @@ export const Customers: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
+  hooks: { beforeChange: [stampMarketingConsent] },
   fields: [
     {
       name: "email",
@@ -88,6 +117,52 @@ export const Customers: CollectionConfig = {
           label: "Last sign-in",
           type: "date",
           admin: { readOnly: true, date: { pickerAppearance: "dayAndTime" } },
+        },
+      ],
+    },
+    {
+      name: "emailCustomer",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        components: {
+          Field: "/payload/admin/email-customer-button#EmailCustomerButton",
+        },
+      },
+    },
+    {
+      name: "marketing",
+      label: "Marketing emails",
+      type: "group",
+      admin: { position: "sidebar" },
+      fields: [
+        {
+          name: "subscribed",
+          label: "Subscribed to offers and news",
+          type: "checkbox",
+          defaultValue: false,
+          index: true,
+          admin: {
+            description:
+              "Only tick this if the customer agreed to marketing emails. They can turn it off from their account or any marketing email.",
+          },
+        },
+        {
+          name: "consentAt",
+          label: "Last changed",
+          type: "date",
+          admin: { readOnly: true, date: { pickerAppearance: "dayAndTime" } },
+        },
+        {
+          name: "consentSource",
+          label: "Changed by",
+          type: "select",
+          options: [
+            { label: "Customer, in their account", value: "account" },
+            { label: "Customer, unsubscribe link", value: "unsubscribe-link" },
+            { label: "Staff", value: "staff" },
+          ],
+          admin: { readOnly: true },
         },
       ],
     },

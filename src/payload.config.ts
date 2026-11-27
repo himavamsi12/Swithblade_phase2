@@ -17,6 +17,8 @@ import {
 import { Campaigns } from "./payload/collections/campaigns";
 import { CustomerGroups } from "./payload/collections/customer-groups";
 import { Customers } from "./payload/collections/customers";
+import { MarketingEmailRecipients } from "./payload/collections/marketing-email-recipients";
+import { MarketingEmails } from "./payload/collections/marketing-emails";
 import { Media } from "./payload/collections/media";
 import { PriceLists } from "./payload/collections/price-lists";
 import { ProductCategories } from "./payload/collections/product-categories";
@@ -113,6 +115,8 @@ export default buildConfig({
     ProductCollections,
     Customers,
     CustomerGroups,
+    MarketingEmails,
+    MarketingEmailRecipients,
     Promotions,
     Campaigns,
     PriceLists,
@@ -209,6 +213,8 @@ export default buildConfig({
       "variants",
       "customers",
       "customer-groups",
+      "marketing-emails",
+      "marketing-email-recipients",
       "addresses",
       "promotions",
       "campaigns",

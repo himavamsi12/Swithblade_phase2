@@ -7,6 +7,9 @@ import { PriceCell as PriceCell_58ee845eee47359816a345d4cbde8c7c } from '../../.
 import { YesNoField as YesNoField_2e17029b3b430132c276b417ecaf177d } from '../../../payload/admin/yes-no-field'
 import { BackLink as BackLink_ae0cb64448013429545bcc312d3afd16 } from '../../../payload/admin/back-link'
 import { VariantOptionsField as VariantOptionsField_08c3dbefad59c08745c075c2f15a6b25 } from '../../../payload/admin/variant-options-field'
+import { EmailCustomerButton as EmailCustomerButton_a3bd8e4a1c67028f46e51551ab9f38a6 } from '../../../payload/admin/email-customer-button'
+import { MarketingReviewList as MarketingReviewList_920b91b5e19b90814063856ca6c4aa11 } from '../../../payload/admin/marketing-review-list'
+import { MarketingSendPanel as MarketingSendPanel_fb2a0215247cfe53a93371c366acd6eb } from '../../../payload/admin/marketing-send-panel'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { Icon as Icon_7c32d6b01f1e3bfd0e7105220c111148 } from '../../../payload/admin/brand'
 import { Logo as Logo_7c32d6b01f1e3bfd0e7105220c111148 } from '../../../payload/admin/brand'
@@ -29,6 +32,9 @@ export const importMap = {
   "/payload/admin/yes-no-field#YesNoField": YesNoField_2e17029b3b430132c276b417ecaf177d,
   "/payload/admin/back-link#BackLink": BackLink_ae0cb64448013429545bcc312d3afd16,
   "/payload/admin/variant-options-field#VariantOptionsField": VariantOptionsField_08c3dbefad59c08745c075c2f15a6b25,
+  "/payload/admin/email-customer-button#EmailCustomerButton": EmailCustomerButton_a3bd8e4a1c67028f46e51551ab9f38a6,
+  "/payload/admin/marketing-review-list#MarketingReviewList": MarketingReviewList_920b91b5e19b90814063856ca6c4aa11,
+  "/payload/admin/marketing-send-panel#MarketingSendPanel": MarketingSendPanel_fb2a0215247cfe53a93371c366acd6eb,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "/payload/admin/brand#Icon": Icon_7c32d6b01f1e3bfd0e7105220c111148,
   "/payload/admin/brand#Logo": Logo_7c32d6b01f1e3bfd0e7105220c111148,

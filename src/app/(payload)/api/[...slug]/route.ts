@@ -9,6 +9,9 @@ import {
   REST_PUT,
 } from "@payloadcms/next/routes";
 
+// Marketing emails keep sending after the admin's request returns (after()).
+export const maxDuration = 300;
+
 export const GET = REST_GET(config);
 export const POST = REST_POST(config);
 export const DELETE = REST_DELETE(config);

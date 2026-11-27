@@ -84,6 +84,8 @@ export interface Config {
     variants: Variant;
     customers: Customer;
     'customer-groups': CustomerGroup;
+    'marketing-emails': MarketingEmail;
+    'marketing-email-recipients': MarketingEmailRecipient;
     addresses: Address;
     promotions: Promotion;
     campaigns: Campaign;
@@ -151,6 +153,8 @@ export interface Config {
     variants: VariantsSelect<false> | VariantsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     'customer-groups': CustomerGroupsSelect<false> | CustomerGroupsSelect<true>;
+    'marketing-emails': MarketingEmailsSelect<false> | MarketingEmailsSelect<true>;
+    'marketing-email-recipients': MarketingEmailRecipientsSelect<false> | MarketingEmailRecipientsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     promotions: PromotionsSelect<false> | PromotionsSelect<true>;
     campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
@@ -919,6 +923,14 @@ export interface Customer {
     emailConfirmedAt?: string | null;
     lastSignInAt?: string | null;
   };
+  marketing?: {
+    /**
+     * Only tick this if the customer agreed to marketing emails. They can turn it off from their account or any marketing email.
+     */
+    subscribed?: boolean | null;
+    consentAt?: string | null;
+    consentSource?: ('account' | 'unsubscribe-link' | 'staff') | null;
+  };
   groups?: (number | CustomerGroup)[] | null;
   /**
    * The shopper's bag, shared across their devices.
@@ -1327,6 +1339,141 @@ export interface ReturnReason {
   createdAt: string;
 }
 /**
+ * Email offers and news to subscribed customers, or a message to particular customers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-emails".
+ */
+export interface MarketingEmail {
+  id: number;
+  /**
+   * For staff only, e.g. “Diwali sale – VIPs”.
+   */
+  name: string;
+  /**
+   * Offers and news only go to customers who agreed to them. A service message is for something the customer needs to know, e.g. a delayed order, and goes to picked customers only. Never put an offer in a service message.
+   */
+  kind: 'marketing' | 'service';
+  /**
+   * Write {{first_name}} to use the customer's name.
+   */
+  subject: string;
+  /**
+   * Shown after the subject in most inboxes. Optional.
+   */
+  previewText?: string | null;
+  heading?: string | null;
+  /**
+   * A banner at the top. Optional.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Leave a blank line between paragraphs. {{first_name}} becomes the customer's first name (or “there”).
+   */
+  body: string;
+  /**
+   * Shows this promotion's code and discount in the email. Optional.
+   */
+  promotion?: (number | null) | Promotion;
+  buttonLabel?: string | null;
+  /**
+   * A page on this site (/products) or a full link.
+   */
+  buttonUrl?: string | null;
+  /**
+   * Offers and news only ever reach customers subscribed to marketing emails who have an email address.
+   */
+  audience: {
+    type: 'all' | 'groups' | 'customers' | 'orders';
+    groups?: (number | CustomerGroup)[] | null;
+    /**
+     * Offers and news: only subscribed customers are listed. Service message: any customer with an email.
+     */
+    customers?: (number | Customer)[] | null;
+    /**
+     * Counts paid orders only. Leave a filter empty to ignore it; customers must match every filter you set.
+     */
+    orders?: {
+      placedAfter?: string | null;
+      placedBefore?: string | null;
+      minOrders?: number | null;
+      /**
+       * Total of their paid orders, e.g. 10000.
+       */
+      minSpendRupees?: number | null;
+      products?: (number | Product)[] | null;
+      /**
+       * Win back customers whose last order was before this date.
+       */
+      noOrdersSince?: string | null;
+    };
+    /**
+     * Everyone who matches, after saving. Untick anyone who shouldn't get this email.
+     */
+    excluded?: (number | Customer)[] | null;
+  };
+  status: 'draft' | 'sending' | 'sent';
+  stats?: {
+    recipients?: number | null;
+    sent?: number | null;
+    failed?: number | null;
+  };
+  sentAt?: string | null;
+  sentBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  /**
+   * Admins can manage users and store settings. Members manage catalog and orders.
+   */
+  role: 'admin' | 'member';
+  totpSecret?: string | null;
+  hasTotp?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-email-recipients".
+ */
+export interface MarketingEmailRecipient {
+  id: number;
+  message: number | MarketingEmail;
+  customer?: (number | null) | Customer;
+  email: string;
+  status: 'sending' | 'sent' | 'failed';
+  resendId?: string | null;
+  error?: string | null;
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "price-lists".
  */
@@ -1369,40 +1516,6 @@ export interface PriceList {
     | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  firstName?: string | null;
-  lastName?: string | null;
-  /**
-   * Admins can manage users and store settings. Members manage catalog and orders.
-   */
-  role: 'admin' | 'member';
-  totpSecret?: string | null;
-  hasTotp?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1573,6 +1686,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'customer-groups';
         value: number | CustomerGroup;
+      } | null)
+    | ({
+        relationTo: 'marketing-emails';
+        value: number | MarketingEmail;
+      } | null)
+    | ({
+        relationTo: 'marketing-email-recipients';
+        value: number | MarketingEmailRecipient;
       } | null)
     | ({
         relationTo: 'addresses';
@@ -2074,6 +2195,13 @@ export interface CustomersSelect<T extends boolean = true> {
         emailConfirmedAt?: T;
         lastSignInAt?: T;
       };
+  marketing?:
+    | T
+    | {
+        subscribed?: T;
+        consentAt?: T;
+        consentSource?: T;
+      };
   groups?: T;
   bag?: T;
   addresses?: T;
@@ -2090,6 +2218,67 @@ export interface CustomerGroupsSelect<T extends boolean = true> {
   name?: T;
   customers?: T;
   metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-emails_select".
+ */
+export interface MarketingEmailsSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  subject?: T;
+  previewText?: T;
+  heading?: T;
+  image?: T;
+  body?: T;
+  promotion?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  audience?:
+    | T
+    | {
+        type?: T;
+        groups?: T;
+        customers?: T;
+        orders?:
+          | T
+          | {
+              placedAfter?: T;
+              placedBefore?: T;
+              minOrders?: T;
+              minSpendRupees?: T;
+              products?: T;
+              noOrdersSince?: T;
+            };
+        excluded?: T;
+      };
+  status?: T;
+  stats?:
+    | T
+    | {
+        recipients?: T;
+        sent?: T;
+        failed?: T;
+      };
+  sentAt?: T;
+  sentBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-email-recipients_select".
+ */
+export interface MarketingEmailRecipientsSelect<T extends boolean = true> {
+  message?: T;
+  customer?: T;
+  email?: T;
+  status?: T;
+  resendId?: T;
+  error?: T;
+  sentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

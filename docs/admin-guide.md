@@ -1,4 +1,4 @@
-# Switchblade Admin Guide: Products, Coupons and Campaigns
+# Switchblade Admin Guide: Products, Coupons, Campaigns and Emails
 
 How to add a product in the admin, then create a campaign and a coupon for it.
 
@@ -16,7 +16,8 @@ How to add a product in the admin, then create a campaign and a coupon for it.
 5. [Create a campaign](#part-5-create-a-campaign)
 6. [Create a coupon for the product](#part-6-create-a-coupon-for-the-product)
 7. [Check your work](#part-7-check-your-work)
-8. [Troubleshooting](#troubleshooting)
+8. [Email customers](#part-8-email-customers)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -283,14 +284,54 @@ Then add the product to the bag on the shop, enter the code in **Coupon code** a
 
 ---
 
+## Part 8. Email customers
+
+**Customers → Customer emails** sends two kinds of email:
+
+- **Offer or news (marketing):** sales, coupons, new drops. Only goes to customers who agreed to marketing emails and have an email address. Send it to everyone, a customer group, people you pick, or people chosen by their orders.
+- **Service message:** something a customer needs to know, e.g. a delayed order. Goes to people you pick (up to 50), subscribed or not. Never put an offer in a service message: the law and Gmail treat that as spam.
+
+**Who is subscribed:** customers turn offers on or off under **Emails** on their account page, and every offer email has an **Unsubscribe** link. If a customer agreed some other way (for example in person), open them under **Customers → Customers** and tick **Subscribed to offers and news** in the sidebar. The sidebar shows when this last changed and who changed it. Customers who signed up with a phone number have no email, so they can't receive any of these.
+
+### Email one customer
+
+Open the customer under **Customers → Customers** and click **Email this customer** in the sidebar. A new email opens, addressed to just them: an offer if they're subscribed, otherwise a service message. Write it, then follow steps 7–9 below.
+
+### Email many customers
+
+1. Go to **Customers → Customer emails → Create new**.
+2. **Name**: for staff only, e.g. `Diwali sale – VIPs`. **Type of email**: offer or service message.
+3. **Email**: write the **Subject**, an optional **Preview text** (shown after the subject in most inboxes), an optional **Heading** and **Image**, and the **Message**. Leave a blank line between paragraphs. Write `{{first_name}}` anywhere to use the customer's first name.
+4. **Coupon** (offers only, optional): pick a promotion, and its code and discount (e.g. "20% off") show in a box in the email. Make sure the promotion is **Active**.
+5. **Button**: the text and where it goes, e.g. `/products` or a product page.
+6. **Send to**:
+   - **All subscribers**
+   - **Customer groups**: anyone in one of the groups you pick
+   - **Picked customers**: choose people one by one
+   - **By their orders**: paid orders only. Fill in any of these, and customers must match all of them:
+     - **At least this many orders**, e.g. `2` for repeat customers
+     - **Spent at least (₹)**, e.g. `10000` for ₹10,000 or more across their orders
+     - **Ordered on or after** / **Ordered before**: only count orders in those dates
+     - **Bought any of these products**
+     - **Hasn't ordered since**: win back customers whose last order was before a date
+7. Click **Save**. **Who will get it** lists every matching customer with their number of orders and total spent. Untick anyone who shouldn't get it (search by name or email, or use **Untick all** and tick just the ones you want), then **Save** again.
+8. The **Send** box in the sidebar shows how many people will get it. Click **Preview email** to see it, and **Send test to …** to get a copy in your own inbox.
+9. Click **Send to N people**, then **Yes, send now**. The box shows progress. You can leave the page and sending carries on.
+
+Once sent, an email can't be changed or deleted, so there's a record of who received what. To send it again or to other people, open it and use **Duplicate** (in the ⋯ menu at the top). Anyone who already received the original will get the copy too, so narrow **Send to** if needed.
+
+---
+
 ## Troubleshooting
 
-| Problem                                  | Fix                                                                                                             |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Product isn't in the shop                | It's still Draft (click **Publish changes**), **Enable INR price** is off, or it has no handle                  |
-| List says "No ₹ price"                   | Tick **Enable INR price** and enter a price                                                                     |
-| List says "Out of stock"                 | Add stock in the Variants & stock panel or the Inventory field                                                  |
-| Can't add variants                       | Save the product (**Save Draft**) first                                                                         |
-| A colour or size is missing              | Add it under **Products → Options** first                                                                       |
-| Coupon code is rejected on the bag page  | The message says why: check Status, dates, Usage limit, Minimum subtotal, and the products under Specific items |
-| Image thumbnails are broken in the admin | Make sure the latest `src/payload/collections/media.ts` is deployed                                             |
+| Problem                                   | Fix                                                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Product isn't in the shop                 | It's still Draft (click **Publish changes**), **Enable INR price** is off, or it has no handle                  |
+| List says "No ₹ price"                    | Tick **Enable INR price** and enter a price                                                                     |
+| List says "Out of stock"                  | Add stock in the Variants & stock panel or the Inventory field                                                  |
+| Can't add variants                        | Save the product (**Save Draft**) first                                                                         |
+| A colour or size is missing               | Add it under **Products → Options** first                                                                       |
+| Coupon code is rejected on the bag page   | The message says why: check Status, dates, Usage limit, Minimum subtotal, and the products under Specific items |
+| Image thumbnails are broken in the admin  | Make sure the latest `src/payload/collections/media.ts` is deployed                                             |
+| Marketing email: "0 people will get this" | No subscribed customer matches **Send to**. Check the filters, or that customers have subscribed                |
+| Customer email: "Email isn't set up"      | The site's Resend settings (`RESEND_API_KEY`, `EMAIL_FROM`) are missing; ask your developer                     |

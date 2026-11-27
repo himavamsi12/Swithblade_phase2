@@ -20,6 +20,8 @@ import * as migration_20261030_064542_yes_no_product_flags from './20261030_0645
 import * as migration_20261030_071840_staff_totp from './20261030_071840_staff_totp';
 import * as migration_20261104_104417_return_requests from './20261104_104417_return_requests';
 import * as migration_20261104_105439_return_photo_captions from './20261104_105439_return_photo_captions';
+import * as migration_20261125_080759_marketing_emails from './20261125_080759_marketing_emails';
+import * as migration_20261127_061740_marketing_email_types from './20261127_061740_marketing_email_types';
 
 export const migrations = [
   {
@@ -130,6 +132,16 @@ export const migrations = [
   {
     up: migration_20261104_105439_return_photo_captions.up,
     down: migration_20261104_105439_return_photo_captions.down,
-    name: '20261104_105439_return_photo_captions'
+    name: '20261104_105439_return_photo_captions',
+  },
+  {
+    up: migration_20261125_080759_marketing_emails.up,
+    down: migration_20261125_080759_marketing_emails.down,
+    name: '20261125_080759_marketing_emails',
+  },
+  {
+    up: migration_20261127_061740_marketing_email_types.up,
+    down: migration_20261127_061740_marketing_email_types.down,
+    name: '20261127_061740_marketing_email_types'
   },
 ];

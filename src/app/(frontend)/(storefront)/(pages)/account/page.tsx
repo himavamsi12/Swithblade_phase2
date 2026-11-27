@@ -10,6 +10,7 @@ import {
 import { AuthForm } from "@/features/auth/components/auth-form";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { SyncBagNow } from "@/features/cart/components/bag-sync";
+import { MarketingPreference } from "@/features/marketing/components/marketing-preference";
 import { safeNextPath } from "@/features/auth/redirect";
 import { getCurrentUser } from "@/lib/supabase-server";
 
@@ -56,6 +57,12 @@ export default async function AccountPage({
               ),
             }}
           />
+          {/* Marketing emails need an address to go to. */}
+          {customer.email && (
+            <MarketingPreference
+              subscribed={Boolean(customer.marketing?.subscribed)}
+            />
+          )}
           <AddressBook
             addresses={addresses.map((a) => ({
               id: a.id,

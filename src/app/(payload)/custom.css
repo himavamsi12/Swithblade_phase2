@@ -1049,3 +1049,156 @@ body {
     font-size: 18px;
   }
 }
+
+/* Marketing email "Send" box (src/payload/admin/marketing-send-panel.tsx). */
+.sb-send-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--sb-shadow-card);
+}
+
+.sb-send-panel__title {
+  margin: 0;
+}
+
+.sb-send-panel__count,
+.sb-send-panel__note,
+.sb-send-panel__error,
+.sb-send-panel__confirm p {
+  margin: 0;
+}
+
+.sb-send-panel__note {
+  color: var(--sb-fg-muted);
+  font-size: 0.8125rem;
+}
+
+.sb-send-panel__error {
+  color: var(--theme-error-500);
+  font-size: 0.8125rem;
+}
+
+.sb-send-panel__actions,
+.sb-send-panel__confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sb-send-panel__actions .btn {
+  margin: 0;
+}
+
+.sb-send-panel__row {
+  display: flex;
+  gap: 8px;
+}
+
+.sb-send-panel__link {
+  font-size: 0.8125rem;
+}
+
+.sb-send-panel__progress {
+  width: 100%;
+}
+
+.sb-send-panel__failures ul {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+/* "Who will get it" list (src/payload/admin/marketing-review-list.tsx). */
+.sb-review__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.sb-review__search {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  background: var(--theme-input-bg, #fff);
+  font: inherit;
+}
+
+.sb-review__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sb-review__note,
+.sb-review__error {
+  margin: 8px 0;
+  font-size: 0.8125rem;
+  color: var(--sb-fg-muted);
+}
+
+.sb-review__error {
+  color: var(--theme-error-500);
+}
+
+.sb-review__scroll {
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: 8px;
+}
+
+.sb-review__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.sb-review__table th,
+.sb-review__table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sb-review__table th {
+  position: sticky;
+  top: 0;
+  background: var(--theme-elevation-0, #fff);
+  font-weight: 600;
+}
+
+.sb-review__table td:first-child,
+.sb-review__table th:first-child {
+  width: 32px;
+}
+
+.sb-review__email {
+  color: var(--sb-fg-muted);
+  word-break: break-all;
+}
+
+.sb-email-customer {
+  margin-bottom: 24px;
+}
+
+.sb-email-customer .btn {
+  margin: 0;
+}

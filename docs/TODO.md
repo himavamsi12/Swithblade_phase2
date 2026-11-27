@@ -4,6 +4,20 @@ Tasks parked for later. Tick them off (`[x]`) when done.
 
 ## Before launch
 
+- [ ] **Marketing emails: separate sending subdomain.** Customers →
+      Customer emails works today using `EMAIL_FROM`. Before real campaigns:
+  - Resend → Domains → add e.g. `news.yourdomain.com`, add its DNS records
+    (SPF, DKIM) and a DMARC record for the main domain, wait for "Verified".
+  - Vercel → Environment Variables → `MARKETING_EMAIL_FROM="Switchblade
+<offers@news.yourdomain.com>"`, then redeploy.
+  - Why: complaints about offer emails then never affect order emails.
+- [ ] **Marketing emails: opt-in at sign-up.** Customers can subscribe from
+      their account page today. A "Email me offers" checkbox on the sign-up
+      form needs the Supabase sign-up metadata passed through the
+      `sync_supabase_customers` trigger (Google sign-up has no form).
+- [ ] **Marketing emails: existing customers start unsubscribed.** Only tick
+      "Subscribed to offers and news" for people with proof they agreed.
+
 - [ ] **Custom SMTP for Supabase Auth emails.** Supabase's built-in sender
       only delivers to the project team's own addresses, a few per hour, so
       customers don't get sign-up confirmation or password-reset emails.
