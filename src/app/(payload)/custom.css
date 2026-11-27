@@ -1202,3 +1202,52 @@ body {
 .sb-email-customer .btn {
   margin: 0;
 }
+
+/*
+ * Phones get a note instead of the admin (src/payload/admin/desktop-only.tsx):
+ * narrow screens, and phones turned sideways (touch, short screen).
+ */
+.sb-desktop-only {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .sb-desktop-only {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: #fafafa;
+    color: #18181b;
+    overflow: auto;
+  }
+
+  html:has(.sb-desktop-only) body {
+    overflow: hidden;
+  }
+}
+
+.sb-desktop-only__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  text-align: center;
+}
+
+.sb-desktop-only__card h1 {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.sb-desktop-only__card p {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}

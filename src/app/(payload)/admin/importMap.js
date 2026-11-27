@@ -14,6 +14,7 @@ import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload
 import { Icon as Icon_7c32d6b01f1e3bfd0e7105220c111148 } from '../../../payload/admin/brand'
 import { Logo as Logo_7c32d6b01f1e3bfd0e7105220c111148 } from '../../../payload/admin/brand'
 import { StoreSwitcher as StoreSwitcher_6865bef062c79e7e52ae81683d11bb53 } from '../../../payload/admin/store-switcher'
+import { DesktopOnly as DesktopOnly_671b0985a7597b47472b5cca798bcf9b } from '../../../payload/admin/desktop-only'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { StaffVerify as StaffVerify_1830a4fdd2bae3ff0a54100b813efca5 } from '../../../payload/admin/staff-verify'
@@ -39,6 +40,7 @@ export const importMap = {
   "/payload/admin/brand#Icon": Icon_7c32d6b01f1e3bfd0e7105220c111148,
   "/payload/admin/brand#Logo": Logo_7c32d6b01f1e3bfd0e7105220c111148,
   "/payload/admin/store-switcher#StoreSwitcher": StoreSwitcher_6865bef062c79e7e52ae81683d11bb53,
+  "/payload/admin/desktop-only#DesktopOnly": DesktopOnly_671b0985a7597b47472b5cca798bcf9b,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,
   "/payload/admin/staff-verify#StaffVerify": StaffVerify_1830a4fdd2bae3ff0a54100b813efca5,

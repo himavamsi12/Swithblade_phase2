@@ -102,6 +102,8 @@ export default buildConfig({
         Icon: "/payload/admin/brand#Icon",
       },
       beforeNavLinks: ["/payload/admin/store-switcher#StoreSwitcher"],
+      // "Open the admin on a computer" on phones, sign-in included.
+      providers: ["/payload/admin/desktop-only#DesktopOnly"],
       views: {
         dashboard: { Component: "/payload/admin/dashboard#Dashboard" },
       },
