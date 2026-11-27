@@ -48,6 +48,28 @@ export const Users: CollectionConfig = {
           (req.user as { role?: string } | null)?.role === "admin",
       },
     },
+    {
+      // Read by the patched payload-totp (patches/payload-totp@3.0.6.patch):
+      // these accounts are never asked for an authenticator code.
+      name: "skipTotp",
+      label: "Sign in without authenticator code",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description:
+          "Only for staff who can't use an authenticator app. Their password alone opens the admin, so give them a long, unique password.",
+      },
+      access: {
+        // Only admins, and never on their own account, so a stolen session
+        // can't switch off its own second step.
+        create: ({ req }) =>
+          (req.user as { role?: string } | null)?.role === "admin",
+        update: ({ req, id }) =>
+          (req.user as { role?: string } | null)?.role === "admin" &&
+          req.user?.id !== id,
+      },
+    },
   ],
   hooks: {
     // The very first account created through the admin becomes an admin.

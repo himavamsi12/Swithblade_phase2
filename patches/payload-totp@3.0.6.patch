@@ -11,11 +11,39 @@ index ce9ada439acc1f6a9af4764323f7124ee7ae3efd..370530f9c2c21296ca8047046f46cace
      });
      if (backUrl) {
          // `req.url` is absolute and, without a `serverURL`, always `http://<host>`, so on an HTTPS
+diff --git a/dist/components/Provider/index.client.js b/dist/components/Provider/index.client.js
+index fca1bd32c1abbd769c7d560c74578fdc08fc0118..8ff9fa70a45a14ca1bc1c6b44c3a560f032ead06 100644
+--- a/dist/components/Provider/index.client.js
++++ b/dist/components/Provider/index.client.js
+@@ -13,6 +13,10 @@ export default function TOTPProviderClient(args) {
+     const normalizedVerifyUrl = normalizePathname(verifyUrl);
+     const normalizedSetupUrl = normalizePathname(setupUrl);
+     useEffect(()=>{
++        // Patched: a user an admin exempted (`skipTotp`) stays where they are.
++        if (user?.skipTotp === true) {
++            return;
++        }
+         if (user && user.hasTotp && strategy && ![
+             'api-key',
+             'totp'
 diff --git a/dist/components/Provider/index.js b/dist/components/Provider/index.js
-index 5626c80a9058b007f26276132f4271c56e6b26b3..e463d2d1aeff31ab8bd451cb7437633a2f74be95 100644
+index 5626c80a9058b007f26276132f4271c56e6b26b3..fd71542fdfdaa6d14b7f57db990b3f60b2ef4a49 100644
 --- a/dist/components/Provider/index.js
 +++ b/dist/components/Provider/index.js
-@@ -24,9 +24,9 @@ export const TOTPProvider = async (args)=>{
+@@ -20,13 +20,21 @@ export const TOTPProvider = async (args)=>{
+     const normalizedPathname = normalizePathname(pathname);
+     const normalizedVerifyUrl = normalizePathname(verifyUrl);
+     const normalizedSetupUrl = normalizePathname(setupUrl);
+-    if (user && user.hasTotp && ![
++    // Patched: a user an admin exempted (`skipTotp`) is never sent to the code screens.
++    if (user && user.skipTotp === true) {
++        return /*#__PURE__*/ _jsx(TOTPProviderClient, {
++            forceSetup: false,
++            setupUrl: setupUrl,
++            verifyUrl: verifyUrl,
++            children: children
++        });
++    } else if (user && user.hasTotp && ![
          'api-key',
          'totp'
      ].includes(user._strategy ?? '') && normalizedPathname !== normalizedVerifyUrl) {
@@ -77,3 +105,18 @@ index a21a4b979054305035baf5d38482c7e7c725354a..913c410434f9ef272d95e4e39b91f473
      const user = _user;
      if (!user) {
          const url = formatAdminURL({
+diff --git a/dist/totpAccess.js b/dist/totpAccess.js
+index 6a17375d2bba8f623fdca5f62575569cfe743638..60ecad32d74f2ad49343dadb49755ac663659962 100644
+--- a/dist/totpAccess.js
++++ b/dist/totpAccess.js
+@@ -15,8 +15,8 @@ export const totpAccess = (innerAccess, options = {})=>{
+             return innerAccess ? innerAccess(args) : true;
+         }
+         // Verified with a code in this session, or authenticated by an API key, which TOTP
+-        // does not apply to.
+-        if (user._strategy === 'totp' || user._strategy === 'api-key') {
++        // does not apply to. Patched: or a user an admin exempted (`skipTotp`, see patches/).
++        if (user._strategy === 'totp' || user._strategy === 'api-key' || user.skipTotp === true) {
+             return innerAccess ? innerAccess(args) : true;
+         }
+         // Enrolled, but this session has not entered a code yet.

@@ -101,6 +101,11 @@ Until a code is entered, that session can't read or change anything; the
 storefront and other public reads are unaffected. Too many wrong codes lock
 the account like wrong passwords do.
 
+Exemption: an admin can tick **Sign in without authenticator code** on another
+staff account (Settings → Users). That account then signs in with its password
+alone, so give it a long, unique password. Admins can't tick it on their own
+account. Implemented in the same patch (`skipTotp` on the user).
+
 Lost phone: the code can't be skipped. To let someone set up again, clear
 their secret in Supabase → SQL Editor:
 

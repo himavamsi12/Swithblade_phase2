@@ -22,6 +22,7 @@ import * as migration_20261104_104417_return_requests from './20261104_104417_re
 import * as migration_20261104_105439_return_photo_captions from './20261104_105439_return_photo_captions';
 import * as migration_20261125_080759_marketing_emails from './20261125_080759_marketing_emails';
 import * as migration_20261127_061740_marketing_email_types from './20261127_061740_marketing_email_types';
+import * as migration_20261127_070040_staff_skip_totp from './20261127_070040_staff_skip_totp';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261127_061740_marketing_email_types.up,
     down: migration_20261127_061740_marketing_email_types.down,
-    name: '20261127_061740_marketing_email_types'
+    name: '20261127_061740_marketing_email_types',
+  },
+  {
+    up: migration_20261127_070040_staff_skip_totp.up,
+    down: migration_20261127_070040_staff_skip_totp.down,
+    name: '20261127_070040_staff_skip_totp'
   },
 ];

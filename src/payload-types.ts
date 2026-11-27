@@ -1435,6 +1435,10 @@ export interface User {
    * Admins can manage users and store settings. Members manage catalog and orders.
    */
   role: 'admin' | 'member';
+  /**
+   * Only for staff who can't use an authenticator app. Their password alone opens the admin, so give them a long, unique password.
+   */
+  skipTotp?: boolean | null;
   totpSecret?: string | null;
   hasTotp?: boolean | null;
   updatedAt: string;
@@ -2404,6 +2408,7 @@ export interface UsersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
   role?: T;
+  skipTotp?: T;
   totpSecret?: T;
   hasTotp?: T;
   updatedAt?: T;

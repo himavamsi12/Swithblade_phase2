@@ -55,4 +55,33 @@ describe("staffTotp", () => {
     expect(await access("orders", "read")(verified)).toBe(true);
     expect(await access("notes", "update")(verified)).toBe(true);
   });
+
+  // patches/payload-totp@3.0.6.patch: an admin can exempt an account.
+  it("lets an exempted account in without a code", async () => {
+    const exempt = staff({ skipTotp: true, _strategy: "local-jwt" });
+    expect(await access("orders", "read")(exempt)).toBe(true);
+    expect(await access("notes", "update")(exempt)).toBe(true);
+    const enrolledExempt = staff({
+      skipTotp: true,
+      hasTotp: true,
+      _strategy: "local-jwt",
+    });
+    expect(await access("orders", "read")(enrolledExempt)).toBe(true);
+  });
+
+  it("still applies the collection's own rules to exempted accounts", async () => {
+    const exempt = staff({ skipTotp: true, _strategy: "local-jwt" });
+    expect(await access("orders", "read")({ ...exempt, collection: "x" })).toBe(
+      false,
+    );
+  });
+
+  it("doesn't exempt anyone for a non-true value", async () => {
+    const odd = staff({
+      skipTotp: "yes",
+      hasTotp: true,
+      _strategy: "local-jwt",
+    });
+    expect(await access("orders", "read")(odd)).toBe(false);
+  });
 });
