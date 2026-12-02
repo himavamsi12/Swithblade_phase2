@@ -16,11 +16,10 @@ import {
   sizeForChest,
 } from "../size-guide";
 import { fitPreviewImages } from "../fit-preview-images";
+import bodyOutline from "@/assets/size-guide/body-outline.png";
 import type { ProductSize } from "../types";
 
 type SizeGuideDialogProps = {
-  /** Photo of the model shown beside the guide. */
-  modelImage: string | null;
   productName: string;
   sizes: ProductSize[];
   /** Called when the shopper picks the recommended size. */
@@ -73,7 +72,6 @@ const within = (
  * inert page behind it come from the browser.
  */
 export function SizeGuideDialog({
-  modelImage,
   productName,
   sizes,
   onSelectSize,
@@ -107,12 +105,15 @@ export function SizeGuideDialog({
   const chestValid = within(chestIn, CHEST_RANGE_IN);
   const bodyValid = heightValid && chestValid;
 
-  // Updated live as the shopper types, so the fit preview follows along.
   const fit = chestValid ? sizeForChest(chestIn) : null;
   const mannequin = heightValid ? mannequinForHeight(heightIn) : null;
   const recommendation = step === 2 && bodyValid ? fit : null;
+  // The body outline shows until "Find my size" is pressed; then the fit
+  // render for the shopper's size and height.
   const preview =
-    fit && mannequin ? { size: fit.row.size, height: mannequin } : null;
+    recommendation && mannequin
+      ? { size: recommendation.row.size, height: mannequin }
+      : null;
   const previewImage = preview
     ? fitPreviewImages[preview.size][preview.height.key]
     : null;
@@ -202,7 +203,7 @@ export function SizeGuideDialog({
           Size guide for {productName}
         </h2>
 
-        {/* Model photo and measurements */}
+        {/* Body outline, or the fit render once the size is found */}
         <aside className="hidden w-[32%] shrink-0 flex-col bg-card md:flex">
           <div className={cn("relative flex-1", previewImage && "bg-black")}>
             {previewImage ? (
@@ -215,15 +216,13 @@ export function SizeGuideDialog({
                 className="object-contain"
               />
             ) : (
-              modelImage && (
-                <Image
-                  src={modelImage}
-                  alt={`Model wearing size ${modelMeasurements.size}`}
-                  fill
-                  sizes="440px"
-                  className="object-contain"
-                />
-              )
+              <Image
+                src={bodyOutline}
+                alt=""
+                fill
+                sizes="320px"
+                className="object-contain"
+              />
             )}
           </div>
           <div className="flex flex-col gap-3 border-t border-stroke px-5 py-5 md:px-7 md:py-7">

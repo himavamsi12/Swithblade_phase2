@@ -15,8 +15,6 @@ type ProductPurchaseProps = {
     "id" | "slug" | "name" | "price" | "currency" | "image" | "inStock"
   >;
   sizes: ProductSize[];
-  /** Model photo shown in the size guide. */
-  modelImage: string | null;
 };
 
 const focusRing =
@@ -26,11 +24,7 @@ const focusRing =
  * Colour and size pickers with the add-to-bag actions. The colour is shared
  * with the gallery through ProductColorProvider.
  */
-export function ProductPurchase({
-  product,
-  sizes,
-  modelImage,
-}: ProductPurchaseProps) {
+export function ProductPurchase({ product, sizes }: ProductPurchaseProps) {
   const {
     colors,
     index: colorIndex,
@@ -93,7 +87,6 @@ export function ProductPurchase({
         error={askSize ? "Please select a size." : undefined}
       >
         <SizeGuideDialog
-          modelImage={modelImage}
           productName={product.name}
           sizes={sizes}
           onSelectSize={chooseSize}

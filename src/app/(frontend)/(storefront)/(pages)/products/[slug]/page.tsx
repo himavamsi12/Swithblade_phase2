@@ -90,7 +90,6 @@ export default async function ProductPage({
                   inStock: product.inStock,
                 }}
                 sizes={product.sizes}
-                modelImage={product.gallery[1] ?? product.image}
               />
             </div>
 
