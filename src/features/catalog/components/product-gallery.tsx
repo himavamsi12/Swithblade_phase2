@@ -220,7 +220,10 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
         </div>
       </div>
 
-      <ul className="hidden grid-cols-2 gap-2.5 md:grid">
+      {/* self-start + content-start: don't stretch to the details column's
+          height (e.g. an open accordion), or the photo tiles grow grey
+          space below each photo. */}
+      <ul className="hidden grid-cols-2 content-start gap-2.5 self-start md:grid">
         {images.map((src, i) => (
           <li key={src} className="bg-card">
             <button
