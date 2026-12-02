@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { emailLogoHtml } from "@/lib/email-logo";
 import { formatPriceCompact } from "@/lib/format";
 
 /*
@@ -105,7 +106,7 @@ ${preview ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2">
 <tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff">
-  <tr><td style="padding:32px 32px 0;font:600 20px/1.2 ${FONT};letter-spacing:2px;text-transform:uppercase;color:#000">${escape(siteConfig.name)}</td></tr>
+  <tr><td style="padding:32px 32px 0">${emailLogoHtml()}</td></tr>
   ${image ? `<tr><td style="padding:24px 0 0"><img src="${escape(image)}" width="560" alt="" style="display:block;width:100%;max-width:560px;height:auto;border:0" /></td></tr>` : ""}
   ${heading ? `<tr><td style="padding:24px 32px 0;font:600 22px/1.3 ${FONT};color:#000">${escape(heading)}</td></tr>` : ""}
   ${body

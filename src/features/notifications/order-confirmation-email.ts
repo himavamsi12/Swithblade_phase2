@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { emailLogoHtml } from "@/lib/email-logo";
 import { formatPrice } from "@/lib/format";
 import type { Order } from "@/payload-types";
 
@@ -95,7 +96,7 @@ export function orderConfirmationEmail(order: Order) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2">
 <tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff">
-  <tr><td style="padding:32px 32px 0;font:600 20px/1.2 ${FONT};letter-spacing:2px;text-transform:uppercase;color:#000">${escape(siteConfig.name)}</td></tr>
+  <tr><td style="padding:32px 32px 0">${emailLogoHtml()}</td></tr>
   <tr><td style="padding:24px 32px 0;font:600 22px/1.3 ${FONT};color:#000">Thank you for your order${name ? `, ${escape(name)}` : ""}!</td></tr>
   <tr><td style="padding:8px 32px 0;font:14px/1.5 ${FONT};color:${MUTED}">Your payment was successful and we're getting order <strong style="color:#000">${number}</strong> ready. We'll let you know when it ships.</td></tr>
   <tr><td style="padding:24px 32px 0">
